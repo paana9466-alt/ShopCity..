@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopCity - Buy & Sell Locally</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+        }
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed; /* Stay in place */
+            z-index: 50; /* Sit on top */
+            left: 0;
+            top: 0;
+            width: 100%; /* Full width */
+            height: 100%; /* Full height */
+            overflow: auto; /* Enable scroll if needed */
+            background-color: rgba(0,0,0,0.5); /* Black w/ opacity */
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 2rem;
+            border: 1px solid #888;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        /* Hide scrollbar for IE, Edge and Firefox */
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- App Container -->
+    <div id="app-container" class="max-w-7xl mx-auto min-h-screen bg-white shadow-lg">
+
+        <!-- Header -->
+        <header class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-4 shadow-md sticky top-0 z-40 flex justify-between items-center">
+            <h1 class="text-3xl font-bold tracking-tight">ShopCity</h1>
+            <nav id="nav-links" class="flex items-center space-x-4">
+                <!-- Dynamic Links will be inserted here -->
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main id="main-content" class="p-4 md:p-8">
+
+            <!-- Dynamic Views will be rendered here -->
+            <div id="view-container">
+                <!-- Initial loading state -->
+                <div id="loading-view" class="text-center py-20">
+                    <p class="text-lg text-gray-600">Loading ShopCity...</p>
+                </div>
+
+                <!-- Logged Out View -->
+                <div id="logged-out-view" class="hidden text-center py-20 bg-gray-50 rounded-lg">
+                    <h2 class="text-4xl font-bold mb-4">Welcome to ShopCity</h2>
+                    <p class="text-xl text-gray-600 mb-8">Your one-stop local marketplace.</p>
+                    <button onclick="showAuthModal('login')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg text-lg transition duration-300">Login or Sign Up</button>
+                </div>
+
+                <!-- Home View (Buyer) -->
+                <div id="home-view" class="hidden">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-semibold mb-4">Categories</h2>
+                        <div id="categories" class="flex flex-wrap gap-3">
+                             <button onclick="filterProducts('All')" class="category-btn bg-indigo-500 text-white py-2 px-4 rounded-full transition duration-300">All</button>
+                             <button onclick="filterProducts('Fashion')" class="category-btn bg-white hover:bg-indigo-100 text-gray-700 py-2 px-4 rounded-full transition duration-300 border border-gray-300">Fashion</button>
+                             <button onclick="filterProducts('Groceries')" class="category-btn bg-white hover:bg-indigo-100 text-gray-700 py-2 px-4 rounded-full transition duration-300 border border-gray-300">Groceries</button>
+                             <button onclick="filterProducts('Accessories')" class="category-btn bg-white hover:bg-indigo-100 text-gray-700 py-2 px-4 rounded-full transition duration-300 border border-gray-300">Accessories</button>
+                             <button onclick="filterProducts('Home')" class="category-btn bg-white hover:bg-indigo-100 text-gray-700 py-2 px-4 rounded-full transition duration-300 border border-gray-300">Home</button>
+                        </div>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-semibold mb-4">Products For You</h2>
+                        <div id="product-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                            <!-- Products will be dynamically inserted here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seller Dashboard View -->
+                <div id="seller-dashboard-view" class="hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-3xl font-bold">Seller Dashboard</h2>
+                        <button onclick="showAddProductModal()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg flex items-center gap-2 transition duration-300">
+                            <i data-lucide="plus-circle"></i> Add New Product
+                        </button>
+                    </div>
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-2xl font-semibold mb-4 border-b pb-2">My Products</h3>
+                            <div id="my-products-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <!-- Seller's products will be listed here -->
+                            </div>
+                        </div>
+                         <div>
+                            <h3 class="text-2xl font-semibold mb-4 border-b pb-2">My Orders</h3>
+                            <div id="seller-orders-list" class="space-y-4">
+                                <!-- Orders for the seller will be listed here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delivery Dashboard View -->
+                <div id="delivery-dashboard-view" class="hidden">
+                    <h2 class="text-3xl font-bold mb-6">Delivery Dashboard</h2>
+                     <div>
+                        <h3 class="text-2xl font-semibold mb-4 border-b pb-2">Available for Delivery</h3>
+                        <div id="available-orders-list" class="space-y-4">
+                            <!-- Orders needing delivery will be listed here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Buyer Orders View -->
+                <div id="buyer-orders-view" class="hidden">
+                    <h2 class="text-3xl font-bold mb-6">My Orders</h2>
+                    <div id="my-orders-list" class="space-y-4">
+                        <!-- Buyer's orders will be listed here -->
+                    </div>
+                </div>
+
+                 <!-- About View -->
+                <div id="about-view" class="hidden text-center py-10">
+                     <h2 class="text-3xl font-bold mb-6">About ShopCity</h2>
+                     <p class="text-lg text-gray-700">Done By : Rahul Raj & Guru Prakash</p>
+                     <p class="text-md text-gray-500 mt-2">Specially for cities</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-content">
+            <span onclick="closeModal('auth-modal')" class="close-button">&times;</span>
+            <!-- Login Form -->
+            <div id="login-form">
+                <h3 class="text-2xl font-bold mb-6 text-center">Login</h3>
+                <form onsubmit="handleLogin(event)">
+                    <input type="email" id="login-email" placeholder="Email" class="w-full p-3 mb-4 border border-gray-300 rounded-lg" required>
+                    <input type="password" id="login-password" placeholder="Password" class="w-full p-3 mb-4 border border-gray-300 rounded-lg" required>
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300">Login</button>
+                </form>
+                <p class="text-center mt-4">Don't have an account? <a href="#" onclick="showAuthForm('signup')" class="text-indigo-600 hover:underline">Sign Up</a></p>
+            </div>
+            <!-- Signup Form -->
+            <div id="signup-form" class="hidden">
+                 <h3 class="text-2xl font-bold mb-6 text-center">Sign Up</h3>
+                <form onsubmit="handleSignup(event)">
+                    <input type="text" id="signup-name" placeholder="Full Name" class="w-full p-3 mb-4 border border-gray-300 rounded-lg" required>
+                    <input type="email" id="signup-email" placeholder="Email" class="w-full p-3 mb-4 border border-gray-300 rounded-lg" required>
+                    <input type="password" id="signup-password" placeholder="Password" class="w-full p-3 mb-4 border border-gray-300 rounded-lg" required>
+                    <select id="signup-role" class="w-full p-3 mb-4 border border-gray-300 rounded-lg" required>
+                        <option value="" disabled selected>Select your role</option>
+                        <option value="buyer">Buyer</option>
+                        <option value="seller">Seller</option>
+                        <option value="delivery">Delivery Boy</option>
+                    </select>
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300">Sign Up</button>
+                </form>
+                <p class="text-center mt-4">Already have an account? <a href="#" onclick="showAuthForm('login')" class="text-indigo-600 hover:underline">Login</a></p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Profile Details Modal -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content">
+             <h3 class="text-2xl font-bold mb-6 text-center">Complete Your Profile</h3>
+             <p class="text-center text-gray-600 mb-6">Please provide your address and phone number to continue.</p>
+             <form onsubmit="updateProfileDetails(event)">
+                 <input type="tel" id="profile-phone" placeholder="Phone Number" class="w-full p-3 mb-4 border border-gray-300 rounded-lg" required>
+                 <input type="text" id="profile-city" placeholder="City" class="w-full p-3 mb-4 border border-gray-300 rounded-lg" required>
+                 <input type="text" id="profile-colony" placeholder="Colony / Area" class="w-full p-3 mb-4 border border-gray-300 rounded-lg" required>
+                 <input type="text" id="profile-street" placeholder="Street" class="w-full p-3 mb-4 border border-gray-300 rounded-lg" required>
+                 <input type="text" id="profile-door" placeholder="Door No." class="w-full p-3 mb-4 border border-gray-300 rounded-lg" required>
+                 <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg transition duration-300">Save Details</button>
+             </form>
+        </div>
+    </div>
+    
+    <!-- Add Product Modal -->
+    <div id="add-product-modal" class="modal">
+        <div class="modal-content">
+            <span onclick="closeModal('add-product-modal')" class="close-button">&times;</span>
+            <h3 class="text-2xl font-bold mb-6">Add New Product</h3>
+            <form onsubmit="handleAddProduct(event)">
+                <input type="text" id="product-name" placeholder="Product Name" class="w-full p-3 mb-4 border border-gray-300 rounded-lg" required>
+                <textarea id="product-description" placeholder="Product Description" class="w-full p-3 mb-4 border border-gray-300 rounded-lg" required></textarea>
+                <input type="number" id="product-price" placeholder="Price (INR)" min="0" step="0.01" class="w-full p-3 mb-4 border border-gray-300 rounded-lg" required>
+                <input type="url" id="product-image-url" placeholder="Image URL" class="w-full p-3 mb-4 border border-gray-300 rounded-lg" required>
+                <select id="product-category" class="w-full p-3 mb-4 border border-gray-300 rounded-lg" required>
+                    <option value="" disabled selected>Select Category</option>
+                    <option value="Fashion">Fashion</option>
+                    <option value="Groceries">Groceries</option>
+                    <option value="Accessories">Accessories</option>
+                    <option value="Home">Home</option>
+                </select>
+                <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg transition duration-300">Add Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div id="product-detail-modal" class="modal no-scrollbar">
+        <div id="product-detail-content" class="modal-content">
+           <!-- Content will be injected dynamically -->
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // --- Firebase Configuration ---
+
+        // IMPORTANT: Replace with your actual Firebase project configuration
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-analytics.js";
+        // TODO: Add SDKs for Firebase products that you want to use
+        // https://firebase.google.com/docs/web/setup#available-libraries
+
+        // Your web app's Firebase configuration
+        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+        const firebaseConfig = {
+            apiKey: "AIzaSyBfl1fG64tN9QoZ--AicPY7grj2vnfKN30",
+            authDomain: "shopcity-app.firebaseapp.com",
+            projectId: "shopcity-app",
+            storageBucket: "shopcity-app.firebasestorage.app",
+            messagingSenderId: "319364490696",
+            appId: "1:319364490696:web:f9a2899c99c6aec3cc8cfd",
+            measurementId: "G-X3GBLDXCSB"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+
+
+        // --- Firebase Imports ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged,
+            updateProfile
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            setDoc, 
+            getDoc, 
+            collection, 
+            addDoc,
+            query, 
+            where, 
+            getDocs,
+            onSnapshot,
+            updateDoc,
+            arrayUnion
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        
+        // --- App Initialization ---
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- Global State ---
+        let currentUser = null;
+        let currentUserData = null;
+        let unsubscribeProducts = null;
+        let unsubscribeSellerProducts = null;
+        let unsubscribeSellerOrders = null;
+        let unsubscribeBuyerOrders = null;
+        let unsubscribeDeliveryOrders = null;
+
+        // --- UI Element References ---
+        const mainContent = document.getElementById('main-content');
+        const viewContainer = document.getElementById('view-container');
+        const navLinks = document.getElementById('nav-links');
+        const loadingView = document.getElementById('loading-view');
+        
+        // --- UI Control & Rendering ---
+        
+        // Shows a specific view and hides others
+        function showView(viewId) {
+            const views = viewContainer.children;
+            for (let view of views) {
+                view.classList.add('hidden');
+            }
+            const activeView = document.getElementById(viewId);
+            if (activeView) {
+                activeView.classList.remove('hidden');
+            }
+        }
+
+        // Updates navigation links based on user state
+        function updateNavLinks() {
+            navLinks.innerHTML = ''; // Clear existing links
+            if (currentUser && currentUserData) {
+                let links = '';
+                const role = currentUserData.role;
+
+                if (role === 'buyer') {
+                    links += `<a href="#" onclick="showView('home-view')" class="hover:text-indigo-200">Home</a>`;
+                    links += `<a href="#" onclick="showView('buyer-orders-view')" class="hover:text-indigo-200">My Orders</a>`;
+                } else if (role === 'seller') {
+                    links += `<a href="#" onclick="showView('seller-dashboard-view')" class="hover:text-indigo-200">Dashboard</a>`;
+                } else if (role === 'delivery') {
+                    links += `<a href="#" onclick="showView('delivery-dashboard-view')" class="hover:text-indigo-200">Dashboard</a>`;
+                }
+                
+                links += `<a href="#" onclick="showView('about-view')" class="hover:text-indigo-200">About</a>`;
+                links += `<button onclick="handleLogout()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg text-sm transition duration-300">Logout</button>`;
+                navLinks.innerHTML = links;
+
+            } else {
+                 navLinks.innerHTML = `
+                    <a href="#" onclick="showView('about-view')" class="hover:text-indigo-200">About</a>
+                    <button onclick="showAuthModal('login')" class="bg-white text-indigo-600 font-semibold py-2 px-4 rounded-lg hover:bg-gray-100 transition duration-300">Login</button>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        // --- Modal Controls ---
+        window.showAuthModal = (form) => {
+            showAuthForm(form);
+            document.getElementById('auth-modal').style.display = 'flex';
+        }
+        window.closeModal = (modalId) => {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        window.showAuthForm = (form) => {
+            if (form === 'login') {
+                document.getElementById('login-form').classList.remove('hidden');
+                document.getElementById('signup-form').classList.add('hidden');
+            } else {
+                document.getElementById('login-form').classList.add('hidden');
+                document.getElementById('signup-form').classList.remove('hidden');
+            }
+        }
+        window.showAddProductModal = () => document.getElementById('add-product-modal').style.display = 'flex';
+        
+        // Close modal if user clicks outside of it
+        window.onclick = function(event) {
+            const modals = document.getElementsByClassName('modal');
+            for(let modal of modals) {
+                if (event.target == modal) {
+                    modal.style.display = "none";
+                }
+            }
+        }
+
+        // --- Auth Handling ---
+        
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                // Fetch user data from Firestore
+                const userDocRef = doc(db, "users", user.uid);
+                const userDocSnap = await getDoc(userDocRef);
+                
+                if (userDocSnap.exists()) {
+                    currentUserData = userDocSnap.data();
+                    // Check if profile is complete for buyers/sellers
+                    if ((currentUserData.role === 'buyer' || currentUserData.role === 'seller') && !currentUserData.address) {
+                         document.getElementById('profile-modal').style.display = 'flex';
+                    } else {
+                         initializeUserSession();
+                    }
+                } else {
+                    console.error("User data not found in Firestore!");
+                    handleLogout(); // Log out if data is missing
+                }
+
+            } else {
+                currentUser = null;
+                currentUserData = null;
+                cleanupSubscriptions(); // Stop listening to data
+                showView('logged-out-view');
+            }
+            updateNavLinks();
+            loadingView.classList.add('hidden');
+        });
+
+        window.handleSignup = async (event) => {
+            event.preventDefault();
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const role = document.getElementById('signup-role').value;
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+                
+                await updateProfile(user, { displayName: name });
+
+                // Store user role and other info in Firestore
+                await setDoc(doc(db, "users", user.uid), {
+                    uid: user.uid,
+                    name: name,
+                    email: email,
+                    role: role,
+                    createdAt: new Date()
+                });
+
+                closeModal('auth-modal');
+                // The onAuthStateChanged listener will handle the rest
+            } catch (error) {
+                alert(`Signup failed: ${error.message}`);
+            }
+        };
+        
+        window.handleLogin = async (event) => {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                closeModal('auth-modal');
+                // onAuthStateChanged will handle UI update
+            } catch (error) {
+                alert(`Login failed: ${error.message}`);
+            }
+        };
+
+        window.handleLogout = async () => {
+            try {
+                await signOut(auth);
+                // onAuthStateChanged handles UI update
+            } catch (error) {
+                 alert(`Logout failed: ${error.message}`);
+            }
+        };
+        
+        window.updateProfileDetails = async (event) => {
+            event.preventDefault();
+            if (!currentUser) return;
+
+            const address = {
+                phone: document.getElementById('profile-phone').value,
+                city: document.getElementById('profile-city').value,
+                colony: document.getElementById('profile-colony').value,
+                street: document.getElementById('profile-street').value,
+                door: document.getElementById('profile-door').value
+            };
+
+            try {
+                const userDocRef = doc(db, "users", currentUser.uid);
+                await updateDoc(userDocRef, { address: address });
+                currentUserData.address = address; // Update local state
+                closeModal('profile-modal');
+                initializeUserSession(); // Now initialize the session
+            } catch(error) {
+                alert(`Profile update failed: ${error.message}`);
+            }
+        };
+        
+        function initializeUserSession() {
+            cleanupSubscriptions(); // Clean up old listeners before starting new ones
+            const role = currentUserData.role;
+            if (role === 'buyer') {
+                showView('home-view');
+                listenForProducts();
+                listenForBuyerOrders();
+            } else if (role === 'seller') {
+                showView('seller-dashboard-view');
+                listenForSellerProducts();
+                listenForSellerOrders();
+            } else if (role === 'delivery') {
+                showView('delivery-dashboard-view');
+                listenForDeliveryOrders();
+            }
+            updateNavLinks();
+        }
+
+        function cleanupSubscriptions() {
+            if (unsubscribeProducts) unsubscribeProducts();
+            if (unsubscribeSellerProducts) unsubscribeSellerProducts();
+            if (unsubscribeSellerOrders) unsubscribeSellerOrders();
+            if (unsubscribeBuyerOrders) unsubscribeBuyerOrders();
+            if (unsubscribeDeliveryOrders) unsubscribeDeliveryOrders();
+        }
+        
+        // --- Product Management (CRUD & Listeners) ---
+        
+        window.handleAddProduct = async (event) => {
+            event.preventDefault();
+            if(!currentUser || currentUserData.role !== 'seller') {
+                alert("You must be a seller to add products.");
+                return;
+            }
+            
+            const product = {
+                name: document.getElementById('product-name').value,
+                description: document.getElementById('product-description').value,
+                price: parseFloat(document.getElementById('product-price').value),
+                imageUrl: document.getElementById('product-image-url').value,
+                category: document.getElementById('product-category').value,
+                sellerId: currentUser.uid,
+                sellerName: currentUserData.name,
+                sellerAddress: currentUserData.address,
+                createdAt: new Date(),
+                reviews: []
+            };
+
+            try {
+                await addDoc(collection(db, "products"), product);
+                closeModal('add-product-modal');
+                event.target.reset(); // Clear the form
+            } catch (error) {
+                alert(`Failed to add product: ${error.message}`);
+            }
+        };
+
+        function listenForProducts() {
+            const productsCol = collection(db, "products");
+            unsubscribeProducts = onSnapshot(productsCol, (querySnapshot) => {
+                const products = [];
+                querySnapshot.forEach((doc) => {
+                    products.push({ id: doc.id, ...doc.data() });
+                });
+                renderProducts(products);
+            });
+        }
+        
+        function renderProducts(products, category = 'All') {
+            const productList = document.getElementById('product-list');
+            productList.innerHTML = '';
+            
+            const filteredProducts = category === 'All' 
+                ? products 
+                : products.filter(p => p.category === category);
+            
+            if (filteredProducts.length === 0) {
+                productList.innerHTML = `<p class="col-span-full text-center text-gray-500">No products found in this category.</p>`;
+                return;
+            }
+
+            filteredProducts.forEach(product => {
+                const avgRating = product.reviews.length > 0
+                    ? (product.reviews.reduce((sum, r) => sum + r.rating, 0) / product.reviews.length).toFixed(1)
+                    : 'No reviews';
+
+                const card = document.createElement('div');
+                card.className = 'bg-white border border-gray-200 rounded-lg shadow-md overflow-hidden transform hover:-translate-y-1 transition-transform duration-300 cursor-pointer';
+                card.onclick = () => showProductDetail(product.id);
+                card.innerHTML = `
+                    <img src="${product.imageUrl}" alt="${product.name}" class="w-full h-48 object-cover" onerror="this.src='https://placehold.co/400x300/e2e8f0/64748b?text=Image+Not+Found'">
+                    <div class="p-4">
+                        <h3 class="text-lg font-semibold truncate">${product.name}</h3>
+                        <p class="text-gray-500 text-sm">by ${product.sellerName}</p>
+                        <div class="flex justify-between items-center mt-3">
+                            <p class="text-xl font-bold text-indigo-600">₹${product.price.toFixed(2)}</p>
+                            <div class="flex items-center text-sm text-yellow-500">
+                                <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                                <span class="ml-1">${avgRating}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                productList.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        window.filterProducts = (category) => {
+            // Update active button style
+             document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-500', 'text-white');
+                btn.classList.add('bg-white', 'text-gray-700');
+            });
+            event.target.classList.add('bg-indigo-500', 'text-white');
+            event.target.classList.remove('bg-white', 'text-gray-700');
+
+            // Re-render based on new filter
+            const productsCol = collection(db, "products");
+            getDocs(productsCol).then(snapshot => {
+                const products = [];
+                snapshot.forEach(doc => products.push({id: doc.id, ...doc.data()}));
+                renderProducts(products, category);
+            });
+        };
+
+        window.showProductDetail = async (productId) => {
+            const productDocRef = doc(db, "products", productId);
+            const productSnap = await getDoc(productDocRef);
+
+            if (productSnap.exists()) {
+                const product = { id: productSnap.id, ...productSnap.data() };
+                const sellerDocRef = doc(db, "users", product.sellerId);
+                const sellerSnap = await getDoc(sellerDocRef);
+                const sellerData = sellerSnap.exists() ? sellerSnap.data() : { name: 'Unknown Seller' };
+                
+                const avgRating = product.reviews.length > 0
+                    ? (product.reviews.reduce((sum, r) => sum + r.rating, 0) / product.reviews.length).toFixed(1)
+                    : 'No reviews';
+                
+                let buyButton = '';
+                if (currentUserData.role === 'buyer') {
+                    buyButton = `<button onclick="placeOrder('${product.id}')" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg transition duration-300 mt-6">Buy Now</button>`;
+                }
+
+                const content = `
+                    <span onclick="closeModal('product-detail-modal')" class="close-button">&times;</span>
+                    <img src="${product.imageUrl}" alt="${product.name}" class="w-full h-64 object-cover rounded-t-lg" onerror="this.src='https://placehold.co/600x400/e2e8f0/64748b?text=Image+Not+Found'">
+                    <div class="p-6">
+                        <h2 class="text-3xl font-bold mb-2">${product.name}</h2>
+                        <p class="text-gray-600 mb-4">Sold by: ${sellerData.name}</p>
+                        <p class="text-3xl font-bold text-indigo-600 mb-4">₹${product.price.toFixed(2)}</p>
+                        <p class="text-gray-700 mb-6">${product.description}</p>
+                        
+                        <div class="border-t pt-4">
+                            <h3 class="text-xl font-semibold mb-3">Reviews (${product.reviews.length})</h3>
+                            <div id="review-list" class="space-y-4 max-h-40 overflow-y-auto pr-2">
+                                ${product.reviews.length > 0 ? product.reviews.map(r => `
+                                    <div class="border-b pb-2">
+                                        <div class="flex items-center mb-1">
+                                            ${[...Array(5)].map((_, i) => `<i data-lucide="star" class="w-4 h-4 ${i < r.rating ? 'text-yellow-400 fill-current' : 'text-gray-300'}"></i>`).join('')}
+                                            <span class="ml-2 font-semibold">${r.userName}</span>
+                                        </div>
+                                        <p class="text-gray-600">${r.text}</p>
+                                    </div>
+                                `).join('') : '<p class="text-gray-500">No reviews yet.</p>'}
+                            </div>
+                        </div>
+
+                        ${buyButton}
+                    </div>
+                `;
+                document.getElementById('product-detail-content').innerHTML = content;
+                document.getElementById('product-detail-modal').style.display = 'flex';
+                lucide.createIcons();
+            }
+        }
+        
+        // --- Seller Dashboard Listeners ---
+        function listenForSellerProducts() {
+            const q = query(collection(db, "products"), where("sellerId", "==", currentUser.uid));
+            unsubscribeSellerProducts = onSnapshot(q, (querySnapshot) => {
+                const productList = document.getElementById('my-products-list');
+                productList.innerHTML = '';
+                if(querySnapshot.empty) {
+                    productList.innerHTML = `<p class="col-span-full text-center text-gray-500">You haven't added any products yet.</p>`;
+                    return;
+                }
+                querySnapshot.forEach((doc) => {
+                    const product = doc.data();
+                    const card = document.createElement('div');
+                    card.className = 'bg-white border rounded-lg p-4 shadow-sm';
+                    card.innerHTML = `
+                         <img src="${product.imageUrl}" alt="${product.name}" class="w-full h-40 object-cover rounded-md mb-3" onerror="this.src='https://placehold.co/400x300/e2e8f0/64748b?text=Image+Not+Found'">
+                         <h4 class="font-semibold text-lg">${product.name}</h4>
+                         <p class="text-gray-600">₹${product.price.toFixed(2)}</p>
+                         <p class="text-sm text-gray-500">${product.category}</p>
+                    `;
+                    productList.appendChild(card);
+                });
+            });
+        }
+        
+        // --- Order Management ---
+        window.placeOrder = async (productId) => {
+             if (!currentUser || !currentUserData.address) {
+                alert("Please complete your profile before placing an order.");
+                return;
+            }
+
+            const productDocRef = doc(db, "products", productId);
+            const productSnap = await getDoc(productDocRef);
+
+            if (!productSnap.exists()) {
+                alert("This product is no longer available.");
+                return;
+            }
+
+            const product = productSnap.data();
+
+            const order = {
+                buyerId: currentUser.uid,
+                buyerName: currentUserData.name,
+                buyerAddress: currentUserData.address,
+                sellerId: product.sellerId,
+                sellerName: product.sellerName,
+                sellerAddress: product.sellerAddress,
+                productId: productId,
+                productName: product.name,
+                productImageUrl: product.imageUrl,
+                price: product.price,
+                status: "placed", // statuses: placed -> accepted -> out_for_delivery -> delivered
+                placedAt: new Date(),
+                deliveryBoyId: null,
+                deliveryBoyName: null,
+            };
+
+            try {
+                await addDoc(collection(db, "orders"), order);
+                alert("Order placed successfully!");
+                closeModal('product-detail-modal');
+                showView('buyer-orders-view');
+            } catch (error) {
+                alert(`Failed to place order: ${error.message}`);
+            }
+        }
+
+        function listenForBuyerOrders() {
+            const q = query(collection(db, "orders"), where("buyerId", "==", currentUser.uid));
+            unsubscribeBuyerOrders = onSnapshot(q, (snapshot) => {
+                const list = document.getElementById('my-orders-list');
+                list.innerHTML = '';
+                 if(snapshot.empty) {
+                    list.innerHTML = `<p class="text-center text-gray-500">You haven't placed any orders yet.</p>`;
+                    return;
+                }
+                snapshot.forEach(doc => {
+                    const order = {id: doc.id, ...doc.data()};
+                    const card = createOrderCard(order, 'buyer');
+                    list.appendChild(card);
+                });
+                lucide.createIcons();
+            });
+        }
+        
+        function listenForSellerOrders() {
+             const q = query(collection(db, "orders"), where("sellerId", "==", currentUser.uid));
+            unsubscribeSellerOrders = onSnapshot(q, (snapshot) => {
+                const list = document.getElementById('seller-orders-list');
+                list.innerHTML = '';
+                 if(snapshot.empty) {
+                    list.innerHTML = `<p class="text-center text-gray-500">You have no new orders.</p>`;
+                    return;
+                }
+                snapshot.forEach(doc => {
+                    const order = {id: doc.id, ...doc.data()};
+                    const card = createOrderCard(order, 'seller');
+                    list.appendChild(card);
+                });
+                lucide.createIcons();
+            });
+        }
+        
+        function listenForDeliveryOrders() {
+            const q = query(collection(db, "orders"), where("status", "in", ["accepted", "out_for_delivery"]));
+            unsubscribeDeliveryOrders = onSnapshot(q, (snapshot) => {
+                const list = document.getElementById('available-orders-list');
+                list.innerHTML = '';
+                 if(snapshot.empty) {
+                    list.innerHTML = `<p class="text-center text-gray-500">No orders available for delivery right now.</p>`;
+                    return;
+                }
+                snapshot.forEach(doc => {
+                    const order = {id: doc.id, ...doc.data()};
+                     // Only show orders that are accepted but not yet assigned, or assigned to the current delivery person
+                    if(order.status === 'accepted' || (order.status === 'out_for_delivery' && order.deliveryBoyId === currentUser.uid)) {
+                        const card = createOrderCard(order, 'delivery');
+                        list.appendChild(card);
+                    }
+                });
+                lucide.createIcons();
+            });
+        }
+
+        window.addReview = async (orderId, productId) => {
+            const rating = parseInt(prompt("Enter rating (1-5):"));
+            const text = prompt("Enter your review:");
+
+            if (isNaN(rating) || rating < 1 || rating > 5 || !text) {
+                alert("Invalid review input.");
+                return;
+            }
+
+            const review = {
+                rating: rating,
+                text: text,
+                userId: currentUser.uid,
+                userName: currentUserData.name,
+                createdAt: new Date()
+            };
+
+            try {
+                const productDocRef = doc(db, "products", productId);
+                await updateDoc(productDocRef, { reviews: arrayUnion(review) });
+
+                const orderDocRef = doc(db, "orders", orderId);
+                await updateDoc(orderDocRef, { reviewed: true });
+
+                alert("Review submitted successfully!");
+            } catch (error) {
+                alert("Failed to submit review: " + error.message);
+            }
+        };
+
+        function createOrderCard(order, role) {
+            const card = document.createElement('div');
+            card.className = 'bg-white border rounded-lg p-4 shadow-sm flex flex-col md:flex-row gap-4';
+            
+            let statusBadgeColor = 'bg-gray-400';
+            switch(order.status) {
+                case 'placed': statusBadgeColor = 'bg-blue-500'; break;
+                case 'accepted': statusBadgeColor = 'bg-yellow-500'; break;
+                case 'out_for_delivery': statusBadgeColor = 'bg-orange-500'; break;
+                case 'delivered': statusBadgeColor = 'bg-green-500'; break;
+            }
+            
+            let actionButton = '';
+            if (role === 'seller' && order.status === 'placed') {
+                actionButton = `<button onclick="updateOrderStatus('${order.id}', 'accepted')" class="bg-green-500 text-white px-3 py-1 rounded">Accept Order</button>`;
+            } else if (role === 'delivery' && order.status === 'accepted' && !order.deliveryBoyId) {
+                actionButton = `<button onclick="assignDelivery('${order.id}')" class="bg-blue-500 text-white px-3 py-1 rounded">Pick up for Delivery</button>`;
+            } else if (role === 'delivery' && order.status === 'out_for_delivery' && order.deliveryBoyId === currentUser.uid) {
+                actionButton = `<button onclick="updateOrderStatus('${order.id}', 'delivered')" class="bg-green-500 text-white px-3 py-1 rounded">Mark as Delivered</button>`;
+            } else if (role === 'buyer' && order.status === 'delivered' && !order.reviewed) {
+                actionButton = `<button onclick="addReview('${order.id}', '${order.productId}')" class="bg-purple-500 text-white px-3 py-1 rounded">Leave Review</button>`;
+            }
+            
+            const buyerAddress = order.buyerAddress;
+            const sellerAddress = order.sellerAddress;
+
+            card.innerHTML = `
+                <img src="${order.productImageUrl}" class="w-full md:w-24 h-24 object-cover rounded-md" onerror="this.src='https://placehold.co/100x100/e2e8f0/64748b?text=Image'">
+                <div class="flex-grow">
+                    <div class="flex justify-between items-start">
+                         <h4 class="font-semibold text-lg">${order.productName}</h4>
+                         <span class="text-xs font-bold uppercase text-white ${statusBadgeColor} px-2 py-1 rounded-full">${order.status.replace('_', ' ')}</span>
+                    </div>
+                    <p class="text-gray-700 font-bold">₹${order.price.toFixed(2)}</p>
+                    ${role === 'buyer' ? `<p class="text-sm text-gray-500">Seller: ${order.sellerName}</p>`:''}
+                    ${role === 'seller' ? `<p class="text-sm text-gray-500">Buyer: ${order.buyerName}</p>`:''}
+                    ${role === 'delivery' ? `<p class="text-sm text-gray-500">Buyer: ${order.buyerName}, Seller: ${order.sellerName}</p>`:''}
+                    <p class="text-xs text-gray-500 mt-1">Order Placed: ${new Date(order.placedAt.seconds * 1000).toLocaleString()}</p>
+                    
+                     ${role === 'seller' || role === 'delivery' ? `
+                     <div class="text-xs text-gray-600 mt-2 bg-gray-100 p-2 rounded">
+                        ${role === 'seller' ? `
+                        <b>Deliver To:</b> ${buyerAddress.door}, ${buyerAddress.street}, ${buyerAddress.colony}, ${buyerAddress.city}. Phone: ${buyerAddress.phone}
+                        ` : ''}
+
+                        ${role === 'delivery' ? `
+                        <p><b>Pickup From (${order.sellerName}):</b> ${sellerAddress.door}, ${sellerAddress.street}, ${sellerAddress.colony}. Phone: ${sellerAddress.phone}</p>
+                        <p class="mt-1"><b>Deliver To (${order.buyerName}):</b> ${buyerAddress.door}, ${buyerAddress.street}, ${buyerAddress.colony}. Phone: ${buyerAddress.phone}</p>
+                        ` : ''}
+                     </div>` : ''}
+                </div>
+                <div class="flex items-center justify-end">
+                    ${actionButton}
+                </div>
+            `;
+            return card;
+        }
+
+        window.updateOrderStatus = async (orderId, newStatus) => {
+            const orderRef = doc(db, "orders", orderId);
+            try {
+                await updateDoc(orderRef, { status: newStatus });
+            } catch(error) {
+                alert("Failed to update status: " + error.message);
+            }
+        };
+
+        window.assignDelivery = async (orderId) => {
+             const orderRef = doc(db, "orders", orderId);
+            try {
+                await updateDoc(orderRef, { 
+                    status: 'out_for_delivery',
+                    deliveryBoyId: currentUser.uid,
+                    deliveryBoyName: currentUserData.name
+                });
+            } catch(error) {
+                alert("Failed to assign delivery: " + error.message);
+            }
+        };
+
+        // --- Init ---
+        lucide.createIcons(); // Initial icon render
+        window.showView = showView; // Make globally accessible
+    </script>
+</body>
+</html>
